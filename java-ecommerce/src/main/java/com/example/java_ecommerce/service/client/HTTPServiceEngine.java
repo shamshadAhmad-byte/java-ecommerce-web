@@ -1,5 +1,6 @@
 package com.example.java_ecommerce.service.client;
 
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
@@ -12,12 +13,15 @@ import lombok.RequiredArgsConstructor;
 public class HTTPServiceEngine {
     private final RestClient restClient;
 
-    public void makeHttpCall(HttpRequest request) {
-        try {
-            
-        } catch (Exception e) {
-            throw new RuntimeException("Error occurred while sending HTTP request", e);
-        }
+    public ResponseEntity<String> makeHttpCall(HttpRequest request) {
+        ResponseEntity<String> response = restClient.method(request.getMethod())
+                .uri(request.getUri())
+                .headers(headers -> headers.addAll(request.getHeaders()))
+                .body(request.getBody())
+                .retrieve()
+                .toEntity(String.class);
+
+        return response;
     }
 
 }
